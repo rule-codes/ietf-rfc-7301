@@ -1,5 +1,5 @@
 public import Binary
-public import RFC_8446
+public import IETF_RFC_8446
 
 extension IETF.RFC.`7301` {
     /// `application_layer_protocol_negotiation` extension payload
@@ -27,12 +27,12 @@ extension IETF.RFC.`7301` {
     /// This type serializes the **body** (`extension_data` contents) only, not
     /// the `extension_type` + length envelope — the RFC 8446 payload
     /// convention shared with the RFC 6066 payloads. Use ``extensionData`` to
-    /// lift the body into an ``RFC_8446/Extension/Data``.
+    /// lift the body into an ``IETF_RFC_8446/Extension/Data``.
     ///
     /// ## Example
     ///
     /// ```swift
-    /// let alpn = try RFC_7301.Extension(protocols: [.h2, .http1_1])
+    /// let alpn = try IETF_RFC_7301.Extension(protocols: [.h2, .http1_1])
     /// let ext = try alpn.extensionData     // type == .alpn
     /// ```
     public struct Extension: Sendable, Hashable {
@@ -81,9 +81,9 @@ extension IETF.RFC.`7301`.Extension {
     /// (`application_layer_protocol_negotiation`).
     public static let extensionType: IETF.RFC.`8446`.Extension.ExtensionType = .alpn
 
-    /// Wraps this payload in a generic ``RFC_8446/Extension/Data`` envelope.
+    /// Wraps this payload in a generic ``IETF_RFC_8446/Extension/Data`` envelope.
     ///
-    /// - Throws: ``RFC_8446/Extension/Data/Error`` if the body exceeds the
+    /// - Throws: ``IETF_RFC_8446/Extension/Data/Error`` if the body exceeds the
     ///   envelope's 65535-byte limit.
     public var extensionData: IETF.RFC.`8446`.Extension.Data {
         get throws(IETF.RFC.`8446`.Extension.Data.Error) {

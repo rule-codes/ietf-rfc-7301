@@ -6,7 +6,7 @@ extension IETF.RFC.`7301`.Wire {
     ///
     /// The cursor advances as fields are read; length-prefixed vectors are
     /// bounds-checked against the remaining input. All reads throw
-    /// ``RFC_7301/Wire/Error`` on exhaustion or overflow.
+    /// ``IETF_RFC_7301/Wire/Error`` on exhaustion or overflow.
     struct Reader {
         /// The backing byte buffer (arithmetic-domain reads bridge via
         /// `Byte.bitPattern`).

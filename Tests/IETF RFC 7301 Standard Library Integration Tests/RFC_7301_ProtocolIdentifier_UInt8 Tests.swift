@@ -1,10 +1,10 @@
-import RFC_7301
-import RFC_7301_Standard_Library_Integration
+import IETF_RFC_7301
+import IETF_RFC_7301_Standard_Library_Integration
 import Testing
 
-enum `RFC_7301_ProtocolIdentifier_UInt8 Tests` {}
+enum `IETF_RFC_7301_ProtocolIdentifier_UInt8 Tests` {}
 
-extension `RFC_7301_ProtocolIdentifier_UInt8 Tests` {
+extension `IETF_RFC_7301_ProtocolIdentifier_UInt8 Tests` {
     @Suite
     struct `RFC 7301 ProtocolIdentifier UInt8 forwarder` {
         @Test

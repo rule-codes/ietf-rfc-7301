@@ -12,8 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 7301", targets: ["RFC 7301"]),
-        .library(name: "RFC 7301 Standard Library Integration", targets: ["RFC 7301 Standard Library Integration"]),
+        .library(name: "IETF RFC 7301", targets: ["IETF RFC 7301"]),
+        .library(name: "IETF RFC 7301 Standard Library Integration", targets: ["IETF RFC 7301 Standard Library Integration"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -25,10 +25,10 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 7301",
+            name: "IETF RFC 7301",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "RFC 8446", package: "ietf-rfc-8446"),
+                .product(name: "IETF RFC 8446", package: "ietf-rfc-8446"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Binary", package: "binary"),
@@ -36,24 +36,25 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 7301 Standard Library Integration",
+            name: "IETF RFC 7301 Standard Library Integration",
             dependencies: [
-                .target(name: "RFC 7301"),
+                .target(name: "IETF RFC 7301"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
-            name: "RFC 7301 Tests",
+            name: "IETF RFC 7301 Tests",
             dependencies: [
+                .product(name: "IETF RFC 8446", package: "ietf-rfc-8446"),
                 .product(name: "Binary", package: "binary"),
-                .target(name: "RFC 7301"),
+                .target(name: "IETF RFC 7301"),
             ]
         ),
         .testTarget(
-            name: "RFC 7301 Standard Library Integration Tests",
+            name: "IETF RFC 7301 Standard Library Integration Tests",
             dependencies: [
-                .target(name: "RFC 7301"),
-                .target(name: "RFC 7301 Standard Library Integration"),
+                .target(name: "IETF RFC 7301"),
+                .target(name: "IETF RFC 7301 Standard Library Integration"),
             ]
         ),
     ],

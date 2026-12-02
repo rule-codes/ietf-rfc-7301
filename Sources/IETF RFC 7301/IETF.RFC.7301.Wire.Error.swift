@@ -2,7 +2,7 @@ extension IETF.RFC.`7301`.Wire {
     /// Errors raised by the presentation-language reader.
     ///
     /// Payload parsers catch these and map them onto their own typed `Error`
-    /// so the internal ``RFC_7301/Wire`` namespace stays out of the public
+    /// so the internal ``IETF_RFC_7301/Wire`` namespace stays out of the public
     /// surface.
     enum Error: Swift.Error, Sendable, Equatable {
         /// The reader ran out of bytes before a field was complete.

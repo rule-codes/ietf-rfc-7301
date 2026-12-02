@@ -21,7 +21,7 @@ public import IETF_RFC
 ///
 /// ```swift
 /// // Create an ALPN extension with HTTP/2 and HTTP/1.1
-/// let alpn = try RFC_7301.Extension(protocols: [.h2, .http1_1])
+/// let alpn = try IETF_RFC_7301.Extension(protocols: [.h2, .http1_1])
 ///
 /// // Lift the payload into an enveloped extension for a ClientHello
 /// let ext = try alpn.extensionData     // type == .alpn
@@ -30,7 +30,7 @@ public import IETF_RFC
 /// ## See Also
 ///
 /// - [RFC 7301](https://www.rfc-editor.org/rfc/rfc7301)
-/// - ``RFC_8446`` for TLS 1.3
+/// - ``IETF_RFC_8446`` for TLS 1.3
 extension IETF.RFC {
     public enum `7301` {}
 }

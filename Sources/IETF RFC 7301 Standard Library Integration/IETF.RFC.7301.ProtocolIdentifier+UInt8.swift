@@ -1,5 +1,5 @@
 internal import Byte
-public import RFC_7301
+public import IETF_RFC_7301
 
 extension IETF.RFC.`7301`.ProtocolIdentifier {
     /// Stdlib-interop forwarder: construction from `[UInt8]` rawValue.

@@ -1,5 +1,5 @@
 import Binary
-import RFC_8446
+import IETF_RFC_8446
 
 extension IETF.RFC.`7301`.Extension {
     /// Errors that can occur when creating or parsing ALPN extensions

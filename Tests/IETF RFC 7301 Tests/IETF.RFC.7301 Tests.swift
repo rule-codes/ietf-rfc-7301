@@ -1,8 +1,8 @@
 import Binary
-import RFC_8446
+import IETF_RFC_8446
 import Testing
 
-@testable import RFC_7301
+@testable import IETF_RFC_7301
 
 enum `IETF.RFC.7301 Tests` {}
 
@@ -140,7 +140,7 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             IETF.RFC.`8446`.Extension.Data.serialize(try ext.extensionData, into: &buffer)
 
             // Envelope: type (2) + length (2) + list length (2) + protocol (1+2).
-            // These are the exact bytes RFC_7301.Extension.serialize emitted
+            // These are the exact bytes IETF_RFC_7301.Extension.serialize emitted
             // BEFORE the body-level migration — continuity evidence.
             #expect(buffer == [Byte(0), Byte(16), Byte(0), Byte(5), Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)])
         }
