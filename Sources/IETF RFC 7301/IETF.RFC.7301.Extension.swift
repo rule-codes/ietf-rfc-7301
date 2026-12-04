@@ -79,7 +79,7 @@ extension IETF.RFC.`7301`.Extension {
 
     /// The extension type for this payload
     /// (`application_layer_protocol_negotiation`).
-    public static let extensionType: IETF.RFC.`8446`.Extension.ExtensionType = .alpn
+    public static let extensionType: IETF.RFC.`8446`.ExtensionType = .alpn
 
     /// Wraps this payload in a generic ``IETF_RFC_8446/Extension/Data`` envelope.
     ///
