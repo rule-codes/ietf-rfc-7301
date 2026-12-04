@@ -60,6 +60,12 @@ extension IETF.RFC.`7301`.ProtocolIdentifier {
     var encodedLength: Int {
         1 + rawValue.count
     }
+
+    /// The length octet that precedes the identifier on the wire. The
+    /// validating initializer keeps it in 1...255.
+    var length: UInt8 {
+        UInt8(rawValue.count)
+    }
 }
 
 extension IETF.RFC.`7301`.ProtocolIdentifier: Binary.Serializable {
@@ -70,7 +76,7 @@ extension IETF.RFC.`7301`.ProtocolIdentifier: Binary.Serializable {
         _ proto: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(Byte(UInt8(proto.rawValue.count)))
+        buffer.append(Byte(proto.length))
         buffer.append(contentsOf: proto.rawValue)
     }
 }
@@ -85,7 +91,7 @@ extension IETF.RFC.`7301`.ProtocolIdentifier: Codable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()
         let string = try container.decode(String.self)
-        do {
+        do throws(Error) {
             try self.init(string as String)
         } catch {
             throw DecodingError.dataCorrupted(
