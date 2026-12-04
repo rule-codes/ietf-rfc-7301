@@ -14,6 +14,7 @@ extension IETF.RFC.`7301`.ProtocolIdentifier.Error: CustomStringConvertible {
         switch self {
         case .empty:
             return "Protocol identifier cannot be empty"
+
         case .tooLong(let length):
             return "Protocol identifier too long: \(length) bytes (max 255)"
         }

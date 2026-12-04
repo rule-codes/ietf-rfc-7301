@@ -100,12 +100,16 @@ extension IETF.RFC.`7301`.Extension.Error: CustomStringConvertible {
         switch self {
         case .noProtocols:
             return "ALPN extension requires at least one protocol"
+
         case .tooLong(let length):
             return "ALPN protocol list too long: \(length) bytes (max 65535)"
+
         case .name(let error):
             return "ALPN protocol name invalid: \(error)"
+
         case .truncated:
             return "ALPN extension body truncated"
+
         case .trailingData(let remaining):
             return "ALPN extension body has \(remaining) trailing byte(s)"
         }
