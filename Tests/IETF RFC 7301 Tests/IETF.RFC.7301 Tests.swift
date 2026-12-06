@@ -221,7 +221,7 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
         @Test
         func `Reject truncated input`() {
             let full: [Byte] = [Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)]
-            (0..<full.count).forEach { cut in
+            for cut in (0..<full.count) {
                 #expect(throws: IETF.RFC.`7301`.Extension.Error.truncated) {
                     try IETF.RFC.`7301`.Extension(binary: Array(full.prefix(cut)))
                 }
