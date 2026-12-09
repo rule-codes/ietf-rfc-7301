@@ -1,6 +1,6 @@
 # ietf-rfc-7301
 
-Use this package when you build or read the ALPN extension of a TLS handshake, to offer or pick an application protocol such as HTTP/2. Start from `IETF.RFC.`7301`.Extension`, with `IETF.RFC.`7301`.ProtocolIdentifier` for each protocol. For the rest of the TLS 1.3 handshake and the generic extension envelope, use swift-rfc-8446.
+Use this package when you build or read the ALPN extension of a TLS handshake, to offer or pick an application protocol such as HTTP/2. Start from `IETF.RFC.`7301`.Extension`, with `IETF.RFC.`7301`.ProtocolIdentifier` for each protocol. For the rest of the TLS 1.3 handshake and the generic extension envelope, use ietf-rfc-8446.
 
 ## Laws
 
