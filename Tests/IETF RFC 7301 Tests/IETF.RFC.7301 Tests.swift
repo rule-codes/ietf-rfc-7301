@@ -60,11 +60,10 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`7301`.ProtocolIdentifier.serialize(proto, into: &buffer)
 
-            // 1 byte length + 2 bytes "h2"
             #expect(buffer.count == 3)
-            #expect(buffer[0] == Byte(2))  // length
-            #expect(buffer[1] == Byte(0x68))  // 'h'
-            #expect(buffer[2] == Byte(0x32))  // '2'
+            #expect(buffer[0] == Byte(2))
+            #expect(buffer[1] == Byte(0x68))
+            #expect(buffer[2] == Byte(0x32))
         }
     }
 
@@ -108,17 +107,14 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`7301`.Extension.serialize(ext, into: &buffer)
 
-            // Body only: list length (2) + protocol (1+2)
             #expect(buffer.count == 5)
 
-            // Protocol list length = 3
             #expect(buffer[0] == Byte(0))
             #expect(buffer[1] == Byte(3))
 
-            // Protocol: length + "h2"
             #expect(buffer[2] == Byte(2))
-            #expect(buffer[3] == Byte(0x68))  // 'h'
-            #expect(buffer[4] == Byte(0x32))  // '2'
+            #expect(buffer[3] == Byte(0x68))
+            #expect(buffer[4] == Byte(0x32))
         }
 
         @Test
@@ -128,7 +124,6 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`7301`.Extension.serialize(ext, into: &buffer)
 
-            // Body only: list length (2) + h2 (3) + http/1.1 (9)
             #expect(buffer.count == 14)
         }
 
@@ -139,9 +134,6 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`8446`.Extension.Data.serialize(try ext.extensionData, into: &buffer)
 
-            // Envelope: type (2) + length (2) + list length (2) + protocol (1+2).
-            // These are the exact bytes IETF_RFC_7301.Extension.serialize emitted
-            // BEFORE the body-level migration — continuity evidence.
             #expect(buffer == [Byte(0), Byte(16), Byte(0), Byte(5), Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)])
         }
 
@@ -157,7 +149,7 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
     struct `Extension Parse Tests` {
         @Test
         func `Parse single-protocol body`() throws {
-            let body: [Byte] = [Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)]  // list len 3; "h2"
+            let body: [Byte] = [Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)]
 
             let ext = try IETF.RFC.`7301`.Extension(binary: body)
 
@@ -186,7 +178,6 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
 
         @Test
         func `Reject empty list body`() {
-            // Valid vector16 of length 0 — an empty protocol_name_list.
             #expect(throws: IETF.RFC.`7301`.Extension.Error.noProtocols) {
                 try IETF.RFC.`7301`.Extension(binary: [Byte(0), Byte(0)] as [Byte])
             }
@@ -212,7 +203,6 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
 
         @Test
         func `Reject zero-length protocol name`() {
-            // List of one entry whose ProtocolName length is 0.
             #expect(throws: IETF.RFC.`7301`.Extension.Error.name(.empty)) {
                 try IETF.RFC.`7301`.Extension(binary: [Byte(0), Byte(1), Byte(0)] as [Byte])
             }
@@ -230,7 +220,6 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
 
         @Test
         func `Reject trailing data`() {
-            // Complete list followed by one stray byte.
             #expect(throws: IETF.RFC.`7301`.Extension.Error.trailingData(1)) {
                 try IETF.RFC.`7301`.Extension(binary: [Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32), Byte(0xFF)] as [Byte])
             }

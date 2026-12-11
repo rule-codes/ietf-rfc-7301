@@ -1,7 +1,6 @@
 internal import Binary
 
 extension IETF.RFC.`7301`.Wire {
-    /// Appends a `uint16`-length-prefixed opaque vector.
     static func appendVector16<Buffer: RangeReplaceableCollection>(
         _ bytes: [Byte],
         into buffer: inout Buffer

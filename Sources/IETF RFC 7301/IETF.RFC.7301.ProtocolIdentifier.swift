@@ -3,37 +3,13 @@ public import Binary
 public import Byte
 
 extension IETF.RFC.`7301` {
-    /// Application Protocol Identifier
-    ///
-    /// Protocol identifiers are opaque byte strings, typically ASCII.
-    /// Well-known protocols are registered with IANA.
-    ///
-    /// ## Constraints
-    ///
-    /// Per RFC 7301:
-    /// - Length: 1-255 bytes
-    /// - Empty identifiers are not allowed
-    ///
-    /// ## Well-Known Protocols
-    ///
-    /// - HTTP/1.1: "http/1.1"
-    /// - HTTP/2: "h2"
-    /// - HTTP/2 over cleartext: "h2c"
-    /// - HTTP/3: "h3"
-    /// - SPDY/3.1: "spdy/3.1"
-    public struct ProtocolIdentifier: Sendable, Hashable {
-        /// The protocol identifier bytes (opaque byte-domain — typically ASCII)
+    @frozen public struct ProtocolIdentifier: Sendable, Hashable {
         public let rawValue: [Byte]
 
-        /// Creates a protocol identifier WITHOUT validation
         init(__unchecked: Void, rawValue: [Byte]) {
             self.rawValue = rawValue
         }
 
-        /// Creates a protocol identifier with validation
-        ///
-        /// - Parameter rawValue: The protocol identifier bytes (1-255 bytes)
-        /// - Throws: `Error` if validation fails
         public init(rawValue: [Byte]) throws(Error) {
             guard !rawValue.isEmpty else {
                 throw Error.empty
@@ -44,10 +20,6 @@ extension IETF.RFC.`7301` {
             self.init(__unchecked: (), rawValue: rawValue)
         }
 
-        /// Creates a protocol identifier from a string
-        ///
-        /// - Parameter string: The protocol identifier string
-        /// - Throws: `Error` if validation fails
         public init(_ string: some StringProtocol) throws(Error) {
             try self.init(rawValue: string.utf8.map(Byte.init(bitPattern:)))
         }
@@ -55,23 +27,16 @@ extension IETF.RFC.`7301` {
 }
 
 extension IETF.RFC.`7301`.ProtocolIdentifier {
-    /// The number of bytes this identifier occupies on the wire: the length
-    /// byte and the identifier bytes.
     var encodedLength: Int {
         1 + rawValue.count
     }
 
-    /// The length octet that precedes the identifier on the wire. The
-    /// validating initializer keeps it in 1...255.
     var length: UInt8 {
         UInt8(rawValue.count)
     }
 }
 
 extension IETF.RFC.`7301`.ProtocolIdentifier: Binary.Serializable {
-    /// Serializes the protocol identifier
-    ///
-    /// Format: length (1 byte) + identifier bytes
     public static func serialize<Buffer: RangeReplaceableCollection>(
         _ proto: Self,
         into buffer: inout Buffer

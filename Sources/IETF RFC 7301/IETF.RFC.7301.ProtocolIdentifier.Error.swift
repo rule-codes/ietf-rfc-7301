@@ -1,10 +1,7 @@
 extension IETF.RFC.`7301`.ProtocolIdentifier {
-    /// Errors that can occur when creating protocol identifiers
-    public enum Error: Swift.Error, Sendable, Equatable {
-        /// Protocol identifier cannot be empty
+    @frozen public enum Error: Swift.Error, Sendable, Equatable {
         case empty
 
-        /// Protocol identifier exceeds maximum length (255 bytes)
         case tooLong(_ length: Int)
     }
 }

@@ -2,53 +2,13 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`7301` {
-    /// `application_layer_protocol_negotiation` extension payload
-    /// (`extension_data` body) — ALPN.
-    ///
-    /// Carries the list of protocols the client supports (in ClientHello)
-    /// or the selected protocol (in ServerHello/EncryptedExtensions).
-    ///
-    /// ## Wire Format
-    ///
-    /// ```
-    /// opaque ProtocolName<1..2^8-1>;
-    ///
-    /// struct {
-    ///     ProtocolName protocol_name_list<2..2^16-1>
-    /// } ProtocolNameList;
-    /// ```
-    ///
-    /// In a ClientHello the list carries the supported protocols in preference
-    /// order; in a server response it carries exactly one protocol (the
-    /// selected one).
-    ///
-    /// ## Serialization Convention
-    ///
-    /// This type serializes the **body** (`extension_data` contents) only, not
-    /// the `extension_type` + length envelope — the RFC 8446 payload
-    /// convention shared with the RFC 6066 payloads. Use ``extensionData`` to
-    /// lift the body into an ``IETF_RFC_8446/Extension/Data``.
-    ///
-    /// ## Example
-    ///
-    /// ```swift
-    /// let alpn = try IETF_RFC_7301.Extension(protocols: [.h2, .http1_1])
-    /// let ext = try alpn.extensionData     // type == .alpn
-    /// ```
-    public struct Extension: Sendable, Hashable {
-        /// List of supported protocols (in preference order)
+    @frozen public struct Extension: Sendable, Hashable {
         public let protocols: [ProtocolIdentifier]
 
-        /// Creates an ALPN extension WITHOUT validation
         init(__unchecked: Void, protocols: [ProtocolIdentifier]) {
             self.protocols = protocols
         }
 
-        /// Creates an ALPN extension
-        ///
-        /// - Parameter protocols: List of protocols in preference order
-        /// - Throws: `Error.noProtocols` if list is empty, `Error.tooLong` if
-        ///   the serialized list exceeds 65535 bytes
         public init(protocols: [ProtocolIdentifier]) throws(Error) {
             guard !protocols.isEmpty else {
                 throw Error.noProtocols
@@ -60,9 +20,6 @@ extension IETF.RFC.`7301` {
             self.init(__unchecked: (), protocols: protocols)
         }
 
-        /// Creates an ALPN extension with a single protocol (for server response)
-        ///
-        /// - Parameter selected: The selected protocol
         public init(selected: ProtocolIdentifier) {
             self.init(__unchecked: (), protocols: [selected])
         }
@@ -70,21 +27,12 @@ extension IETF.RFC.`7301` {
 }
 
 extension IETF.RFC.`7301`.Extension {
-    /// The selected protocol (first in list)
-    ///
-    /// In a server response, this is the negotiated protocol.
     public var selected: IETF.RFC.`7301`.ProtocolIdentifier? {
         protocols.first
     }
 
-    /// The extension type for this payload
-    /// (`application_layer_protocol_negotiation`).
     public static let extensionType: IETF.RFC.`8446`.ExtensionType = .alpn
 
-    /// Wraps this payload in a generic ``IETF_RFC_8446/Extension/Data`` envelope.
-    ///
-    /// - Throws: ``IETF_RFC_8446/Extension/Data/Error`` if the body exceeds the
-    ///   envelope's 65535-byte limit.
     public var extensionData: IETF.RFC.`8446`.Extension.Data {
         get throws(IETF.RFC.`8446`.Extension.Data.Error) {
             try IETF.RFC.`8446`.Extension.Data(type: Self.extensionType, data: self.bytes)
@@ -117,14 +65,6 @@ extension IETF.RFC.`7301`.Extension.Error: CustomStringConvertible {
 }
 
 extension IETF.RFC.`7301`.Extension: Binary.Serializable {
-    /// Serializes the ALPN `extension_data` body.
-    ///
-    /// Format:
-    /// - Protocol list length (2 bytes)
-    /// - Protocol entries (1-byte length + bytes each)
-    ///
-    /// The `extension_type` + length envelope is NOT emitted here; lift the
-    /// body via ``extensionData`` for the enveloped form.
     public static func serialize<Buffer: RangeReplaceableCollection>(
         _ ext: Self,
         into buffer: inout Buffer
@@ -136,10 +76,6 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
         IETF.RFC.`7301`.Wire.appendVector16(protocolNameList, into: &buffer)
     }
 
-    /// Parses an ALPN `extension_data` body.
-    ///
-    /// - Parameter bytes: Exactly one `ProtocolNameList`; trailing bytes are
-    ///   rejected.
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         let entries: [[Byte]]
@@ -174,19 +110,14 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
 }
 
 extension IETF.RFC.`7301`.Extension {
-    /// Creates an ALPN extension for HTTP/2 with HTTP/1.1 fallback
-    ///
-    /// This is the most common configuration for HTTPS.
     public static var http2: Self {
         Self(__unchecked: (), protocols: [.h2, .http1_1])
     }
 
-    /// Creates an ALPN extension for HTTP/3
     public static var http3: Self {
         Self(__unchecked: (), protocols: [.h3])
     }
 
-    /// Creates an ALPN extension for HTTP/1.1 only
     public static var http1_1: Self {
         Self(__unchecked: (), protocols: [.http1_1])
     }
