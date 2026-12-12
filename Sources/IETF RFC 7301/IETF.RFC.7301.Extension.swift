@@ -69,11 +69,11 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
         _ ext: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        var protocolNameList: [Byte] = []
+        let length = ext.protocols.reduce(0) { $0 + $1.encodedLength }
+        IETF.RFC.`7301`.Wire.appendLength16(length, into: &buffer)
         for proto in ext.protocols {
-            IETF.RFC.`7301`.ProtocolIdentifier.serialize(proto, into: &protocolNameList)
+            IETF.RFC.`7301`.ProtocolIdentifier.serialize(proto, into: &buffer)
         }
-        IETF.RFC.`7301`.Wire.appendVector16(protocolNameList, into: &buffer)
     }
 
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
@@ -98,6 +98,7 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
         guard !entries.isEmpty else { throw .noProtocols }
 
         var protocols: [IETF.RFC.`7301`.ProtocolIdentifier] = []
+        protocols.reserveCapacity(entries.count)
         for entry in entries {
             do throws(IETF.RFC.`7301`.ProtocolIdentifier.Error) {
                 protocols.append(try IETF.RFC.`7301`.ProtocolIdentifier(rawValue: entry))
@@ -110,15 +111,9 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
 }
 
 extension IETF.RFC.`7301`.Extension {
-    public static var http2: Self {
-        Self(__unchecked: (), protocols: [.h2, .http1_1])
-    }
+    public static let http2 = Self(__unchecked: (), protocols: [.h2, .http1_1])
 
-    public static var http3: Self {
-        Self(__unchecked: (), protocols: [.h3])
-    }
+    public static let http3 = Self(__unchecked: (), protocols: [.h3])
 
-    public static var http1_1: Self {
-        Self(__unchecked: (), protocols: [.http1_1])
-    }
+    public static let http1_1 = Self(__unchecked: (), protocols: [.http1_1])
 }

@@ -1,11 +1,11 @@
 internal import Binary
 
 extension IETF.RFC.`7301`.Wire {
-    static func appendVector16<Buffer: RangeReplaceableCollection>(
-        _ bytes: [Byte],
+    static func appendLength16<Buffer: RangeReplaceableCollection>(
+        _ length: Int,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: UInt16(bytes.count).bytes(endianness: .big))
-        buffer.append(contentsOf: bytes)
+        buffer.append(Byte(UInt8(truncatingIfNeeded: length >> 8)))
+        buffer.append(Byte(UInt8(truncatingIfNeeded: length)))
     }
 }
