@@ -12,7 +12,7 @@
 
         @Test
         func `Extension.init(selected:) builds its one-element protocol list`() {
-            Self.record("IETF.RFC.7301.Extension.init(selected:)", expected: 1) {
+            Self.record("IETF.RFC.`7301`.Extension.init(selected:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`7301`.Extension(selected: Self.selectedProtocol))
             }
         }
@@ -21,7 +21,7 @@
         func `Extension.serialize(_:into:) writes into the caller's buffer`() {
             var buffer: [Byte] = []
             buffer.reserveCapacity(64)
-            Self.record("IETF.RFC.7301.Extension.serialize(_:into:)", expected: 0) {
+            Self.record("IETF.RFC.`7301`.Extension.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
                 IETF.RFC.`7301`.Extension.serialize(.http2, into: &buffer)
                 Benchmark.consume(buffer.count)
@@ -30,7 +30,7 @@
 
         @Test
         func `Extension.init(binary:) builds the protocol list it parses`() {
-            Self.record("IETF.RFC.7301.Extension.init(binary:)", expected: 4) {
+            Self.record("IETF.RFC.`7301`.Extension.init(binary:)", expected: 4) {
                 do {
                     Benchmark.consume(try IETF.RFC.`7301`.Extension(binary: Self.alpnBytes))
                 } catch {}
