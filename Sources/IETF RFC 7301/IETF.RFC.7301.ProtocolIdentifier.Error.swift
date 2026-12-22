@@ -1,5 +1,5 @@
 extension IETF.RFC.`7301`.ProtocolIdentifier {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
         case empty
 
         case tooLong(_ length: Int)
@@ -17,3 +17,5 @@ extension IETF.RFC.`7301`.ProtocolIdentifier.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`7301`.ProtocolIdentifier.Error: Swift.Hashable {}

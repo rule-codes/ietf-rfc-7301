@@ -3,7 +3,7 @@ public import Binary
 public import Byte
 
 extension IETF.RFC.`7301` {
-    @frozen public struct ProtocolIdentifier: Sendable, Hashable {
+    @frozen public struct ProtocolIdentifier: Hashable {
         public let rawValue: [Byte]
 
         init(__unchecked: Void, rawValue: [Byte]) {
@@ -49,27 +49,5 @@ extension IETF.RFC.`7301`.ProtocolIdentifier: Binary.Serializable {
 extension IETF.RFC.`7301`.ProtocolIdentifier: CustomStringConvertible {
     public var description: String {
         String(decoding: rawValue, as: UTF8.self)
-    }
-}
-
-extension IETF.RFC.`7301`.ProtocolIdentifier: Codable {
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let string = try container.decode(String.self)
-        do throws(Error) {
-            try self.init(string as String)
-        } catch {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: decoder.codingPath,
-                    debugDescription: "Invalid protocol identifier: \(error)"
-                )
-            )
-        }
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.singleValueContainer()
-        try container.encode(description)
     }
 }

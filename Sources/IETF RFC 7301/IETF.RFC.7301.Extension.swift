@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`7301` {
-    @frozen public struct Extension: Sendable, Hashable {
+    @frozen public struct Extension: Hashable {
         public let protocols: [ProtocolIdentifier]
 
         init(__unchecked: Void, protocols: [ProtocolIdentifier]) {

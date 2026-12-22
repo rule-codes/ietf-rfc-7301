@@ -2,7 +2,7 @@ import Binary
 import IETF_RFC_8446
 
 extension IETF.RFC.`7301`.Extension {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
         case noProtocols
 
         case tooLong(_ length: Int)
@@ -14,3 +14,5 @@ extension IETF.RFC.`7301`.Extension {
         case trailingData(_ remaining: Int)
     }
 }
+
+extension IETF.RFC.`7301`.Extension.Error: Swift.Hashable {}
