@@ -29,6 +29,13 @@
         }
 
         @Test
+        func `Extension.extensionData makes the bytes it holds`() {
+            Self.record("IETF.RFC.`7301`.Extension.extensionData", expected: 1) {
+                do throws(IETF.RFC.`8446`.Extension.Data.Error) { Benchmark.consume(try IETF.RFC.`7301`.Extension.http2.extensionData) } catch { Issue.record(error) }
+            }
+        }
+
+        @Test
         func `Extension.init(binary:) builds the protocol list it parses`() {
             Self.record("IETF.RFC.`7301`.Extension.init(binary:)", expected: 4) {
                 do {

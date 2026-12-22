@@ -35,7 +35,10 @@ extension IETF.RFC.`7301`.Extension {
 
     public var extensionData: IETF.RFC.`8446`.Extension.Data {
         get throws(IETF.RFC.`8446`.Extension.Data.Error) {
-            try IETF.RFC.`8446`.Extension.Data(type: Self.extensionType, data: self.bytes)
+            var data: [Byte] = []
+            data.reserveCapacity(2 + protocols.reduce(0) { $0 + $1.encodedLength })
+            Self.serialize(self, into: &data)
+            return try IETF.RFC.`8446`.Extension.Data(type: Self.extensionType, data: data)
         }
     }
 }
