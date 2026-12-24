@@ -43,5 +43,14 @@
                 } catch {}
             }
         }
+
+        @Test
+        func `ProtocolIdentifier.init(_:) keeps the bytes of its text`() {
+            Self.record("IETF.RFC.`7301`.ProtocolIdentifier.init(_:)", expected: 1) {
+                do throws(IETF.RFC.`7301`.ProtocolIdentifier.Error) {
+                    Benchmark.consume(try IETF.RFC.`7301`.ProtocolIdentifier("h2"))
+                } catch { Issue.record(error) }
+            }
+        }
     }
 #endif
