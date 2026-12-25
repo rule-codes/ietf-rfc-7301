@@ -1,5 +1,5 @@
 import Binary
-import IETF_RFC_8446
+import IETF_RFC_9846
 import Testing
 
 @testable import IETF_RFC_7301
@@ -132,7 +132,7 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             let ext = try IETF.RFC.`7301`.Extension(protocols: [.h2])
 
             var buffer: [Byte] = []
-            IETF.RFC.`8446`.Extension.Data.serialize(try ext.extensionData, into: &buffer)
+            IETF.RFC.`9846`.Extension.Data.serialize(try ext.extensionData, into: &buffer)
 
             #expect(buffer == [Byte(0), Byte(16), Byte(0), Byte(5), Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)])
         }

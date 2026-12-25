@@ -1,5 +1,5 @@
 import Binary
-import IETF_RFC_8446
+import IETF_RFC_9846
 
 extension IETF.RFC.`7301`.Extension {
     @frozen public enum Error: Swift.Error, Equatable {
