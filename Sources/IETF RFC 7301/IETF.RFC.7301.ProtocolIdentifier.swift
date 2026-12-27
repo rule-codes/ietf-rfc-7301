@@ -27,12 +27,12 @@ extension IETF.RFC.`7301` {
 }
 
 extension IETF.RFC.`7301`.ProtocolIdentifier {
-    var encodedLength: Int {
-        1 + rawValue.count
+    var encodedLength: Int64 {
+        1 + Int64(length)
     }
 
     var length: UInt8 {
-        UInt8(rawValue.count)
+        UInt8(truncatingIfNeeded: rawValue.count)
     }
 }
 

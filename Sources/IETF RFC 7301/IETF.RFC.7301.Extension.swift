@@ -13,9 +13,9 @@ extension IETF.RFC.`7301` {
             guard !protocols.isEmpty else {
                 throw Error.noProtocols
             }
-            let length = protocols.reduce(0) { $0 + $1.encodedLength }
+            let length = Self.length(of: protocols)
             guard length <= 65535 else {
-                throw Error.tooLong(length)
+                throw Error.tooLong(Int(clamping: length))
             }
             self.init(__unchecked: (), protocols: protocols)
         }
@@ -36,7 +36,7 @@ extension IETF.RFC.`7301`.Extension {
     public var extensionData: IETF.RFC.`9846`.Extension.Data {
         get throws(IETF.RFC.`9846`.Extension.Data.Error) {
             var data: [Byte] = []
-            data.reserveCapacity(2 + protocols.reduce(0) { $0 + $1.encodedLength })
+            data.reserveCapacity(Int(truncatingIfNeeded: 2 &+ Self.length(of: protocols)))
             Self.serialize(self, into: &data)
             return try IETF.RFC.`9846`.Extension.Data(type: Self.extensionType, data: data)
         }
@@ -44,6 +44,9 @@ extension IETF.RFC.`7301`.Extension {
 }
 
 extension IETF.RFC.`7301`.Extension {
+    static func length(of protocols: [IETF.RFC.`7301`.ProtocolIdentifier]) -> Int64 {
+        protocols.reduce(0) { $0 &+ $1.encodedLength }
+    }
 }
 
 extension IETF.RFC.`7301`.Extension.Error: CustomStringConvertible {
@@ -72,8 +75,7 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
         _ ext: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        let length = ext.protocols.reduce(0) { $0 + $1.encodedLength }
-        IETF.RFC.`7301`.Wire.appendLength16(length, into: &buffer)
+        IETF.RFC.`7301`.Wire.appendLength16(length(of: ext.protocols), into: &buffer)
         for proto in ext.protocols {
             IETF.RFC.`7301`.ProtocolIdentifier.serialize(proto, into: &buffer)
         }
@@ -81,34 +83,29 @@ extension IETF.RFC.`7301`.Extension: Binary.Serializable {
 
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        let entries: [[Byte]]
+        var protocols: [IETF.RFC.`7301`.ProtocolIdentifier] = []
+        var fault: IETF.RFC.`7301`.ProtocolIdentifier.Error?
         do throws(IETF.RFC.`7301`.Wire.Error) {
-            var reader = IETF.RFC.`7301`.Wire.Reader(Array(bytes))
+            var reader = IETF.RFC.`7301`.Wire.Reader(ArraySlice(bytes))
             var list = IETF.RFC.`7301`.Wire.Reader(try reader.vector16())
             try reader.expectEnd()
-            var collected: [[Byte]] = []
             while !list.isAtEnd {
-                collected.append(try list.vector8())
+                let name = Array(try list.vector8())
+                do throws(IETF.RFC.`7301`.ProtocolIdentifier.Error) {
+                    protocols.append(try IETF.RFC.`7301`.ProtocolIdentifier(rawValue: name))
+                } catch {
+                    fault = error
+                }
             }
-            entries = collected
         } catch {
             switch error {
             case .trailingData(let remaining): throw .trailingData(remaining)
-            case .truncated, .lengthOverflow: throw .truncated
+            case .truncated: throw .truncated
             }
         }
 
-        guard !entries.isEmpty else { throw .noProtocols }
-
-        var protocols: [IETF.RFC.`7301`.ProtocolIdentifier] = []
-        protocols.reserveCapacity(entries.count)
-        for entry in entries {
-            do throws(IETF.RFC.`7301`.ProtocolIdentifier.Error) {
-                protocols.append(try IETF.RFC.`7301`.ProtocolIdentifier(rawValue: entry))
-            } catch {
-                throw .name(error)
-            }
-        }
+        if let fault { throw .name(fault) }
+        guard !protocols.isEmpty else { throw .noProtocols }
         self.init(__unchecked: (), protocols: protocols)
     }
 }

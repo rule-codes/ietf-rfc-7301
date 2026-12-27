@@ -37,7 +37,7 @@
 
         @Test
         func `Extension.init(binary:) builds the protocol list it parses`() {
-            Self.record("IETF.RFC.`7301`.Extension.init(binary:)", expected: 4) {
+            Self.record("IETF.RFC.`7301`.Extension.init(binary:)", expected: 2) {
                 do {
                     Benchmark.consume(try IETF.RFC.`7301`.Extension(binary: Self.alpnBytes))
                 } catch {}

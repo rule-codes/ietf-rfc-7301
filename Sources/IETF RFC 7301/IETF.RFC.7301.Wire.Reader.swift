@@ -2,26 +2,20 @@ internal import Binary
 
 extension IETF.RFC.`7301`.Wire {
     struct Reader {
-        private let bytes: [Byte]
+        private var rest: ArraySlice<Byte>
 
-        private(set) var index: Int
-
-        init(_ bytes: [Byte]) {
-            self.bytes = bytes
-            self.index = 0
+        init(_ bytes: ArraySlice<Byte>) {
+            self.rest = bytes
         }
     }
 }
 
 extension IETF.RFC.`7301`.Wire.Reader {
-    var remaining: Int { bytes.count - index }
-
-    var isAtEnd: Bool { index >= bytes.count }
+    var isAtEnd: Bool { rest.isEmpty }
 
     mutating func byte() throws(IETF.RFC.`7301`.Wire.Error) -> UInt8 {
-        guard index < bytes.count else { throw .truncated }
-        defer { index += 1 }
-        return bytes[index].bitPattern
+        guard let byte = rest.popFirst() else { throw .truncated }
+        return byte.bitPattern
     }
 
     mutating func uint16() throws(IETF.RFC.`7301`.Wire.Error) -> UInt16 {
@@ -30,25 +24,21 @@ extension IETF.RFC.`7301`.Wire.Reader {
         return (UInt16(hi) << 8) | UInt16(lo)
     }
 
-    mutating func take(_ count: Int) throws(IETF.RFC.`7301`.Wire.Error) -> [Byte] {
-        guard count >= 0 else { throw .lengthOverflow }
-        guard remaining >= count else { throw .truncated }
-        let slice = bytes[index..<index + count]
-        index += count
-        return Array(slice)
+    mutating func take(_ count: UInt16) throws(IETF.RFC.`7301`.Wire.Error) -> ArraySlice<Byte> {
+        guard rest.count >= Int(count) else { throw .truncated }
+        defer { rest = rest.dropFirst(Int(count)) }
+        return rest.prefix(Int(count))
     }
 
-    mutating func vector8() throws(IETF.RFC.`7301`.Wire.Error) -> [Byte] {
-        let count = Int(try byte())
-        return try take(count)
+    mutating func vector8() throws(IETF.RFC.`7301`.Wire.Error) -> ArraySlice<Byte> {
+        try take(UInt16(try byte()))
     }
 
-    mutating func vector16() throws(IETF.RFC.`7301`.Wire.Error) -> [Byte] {
-        let count = Int(try uint16())
-        return try take(count)
+    mutating func vector16() throws(IETF.RFC.`7301`.Wire.Error) -> ArraySlice<Byte> {
+        try take(try uint16())
     }
 
     func expectEnd() throws(IETF.RFC.`7301`.Wire.Error) {
-        guard isAtEnd else { throw .trailingData(remaining) }
+        guard isAtEnd else { throw .trailingData(rest.count) }
     }
 }

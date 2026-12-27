@@ -54,6 +54,22 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
         }
 
         @Test
+        func `The longest protocol name is written with its length in full`() throws {
+            let proto = try IETF.RFC.`7301`.ProtocolIdentifier(rawValue: Array(repeating: Byte(0x61), count: 255))
+
+            var buffer: [Byte] = []
+            IETF.RFC.`7301`.ProtocolIdentifier.serialize(proto, into: &buffer)
+
+            #expect(buffer == [Byte](repeating: Byte(0xFF), count: 1) + proto.rawValue)
+        }
+
+        @Test
+        func `Each error of a protocol name says what is wrong`() {
+            #expect(IETF.RFC.`7301`.ProtocolIdentifier.Error.empty.description == "Protocol identifier cannot be empty")
+            #expect(IETF.RFC.`7301`.ProtocolIdentifier.Error.tooLong(256).description == "Protocol identifier too long: 256 bytes (max 255)")
+        }
+
+        @Test
         func `Serialize protocol identifier`() {
             let proto = IETF.RFC.`7301`.ProtocolIdentifier.h2
 
@@ -124,7 +140,7 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             var buffer: [Byte] = []
             IETF.RFC.`7301`.Extension.serialize(ext, into: &buffer)
 
-            #expect(buffer.count == 14)
+            #expect(buffer == [Byte(0), Byte(12), Byte(2)] + [Byte](utf8: "h2") + [Byte(8)] + [Byte](utf8: "http/1.1"))
         }
 
         @Test
@@ -135,6 +151,25 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
             IETF.RFC.`9846`.Extension.Data.serialize(try ext.extensionData, into: &buffer)
 
             #expect(buffer == [Byte(0), Byte(16), Byte(0), Byte(5), Byte(0), Byte(3), Byte(2), Byte(0x68), Byte(0x32)])
+        }
+
+        @Test
+        func `A list too long for the envelope is refused there`() throws {
+            let name = try IETF.RFC.`7301`.ProtocolIdentifier(rawValue: Array(repeating: Byte(0x61), count: 255))
+            let last = try IETF.RFC.`7301`.ProtocolIdentifier(rawValue: Array(repeating: Byte(0x62), count: 254))
+            let ext = try IETF.RFC.`7301`.Extension(protocols: Array(repeating: name, count: 255) + [last])
+            #expect(throws: IETF.RFC.`9846`.Extension.Data.Error.dataTooLong(65537)) { try ext.extensionData }
+        }
+
+        @Test
+        func `Each error of the extension says what is wrong`() {
+            let texts: [(IETF.RFC.`7301`.Extension.Error, String)] = [
+                (.noProtocols, "ALPN extension requires at least one protocol"),
+                (.tooLong(65792), "ALPN protocol list too long: 65792 bytes (max 65535)"),
+                (.name(.empty), "ALPN protocol name invalid: Protocol identifier cannot be empty"), (.truncated, "ALPN extension body truncated"),
+                (.trailingData(3), "ALPN extension body has 3 trailing byte(s)"),
+            ]
+            for (error, text) in texts { #expect(error.description == text) }
         }
 
         @Test
@@ -205,6 +240,12 @@ extension `IETF.RFC.7301 Tests`.`RFC 7301 ALPN Tests` {
         func `Reject zero-length protocol name`() {
             #expect(throws: IETF.RFC.`7301`.Extension.Error.name(.empty)) {
                 try IETF.RFC.`7301`.Extension(binary: [Byte(0), Byte(1), Byte(0)] as [Byte])
+            }
+            #expect(throws: IETF.RFC.`7301`.Extension.Error.name(.empty)) {
+                try IETF.RFC.`7301`.Extension(binary: [Byte(0), Byte(4), Byte(0), Byte(2), Byte(0x68), Byte(0x32)] as [Byte])
+            }
+            #expect(throws: IETF.RFC.`7301`.Extension.Error.truncated) {
+                try IETF.RFC.`7301`.Extension(binary: [Byte(0), Byte(3), Byte(0), Byte(2), Byte(0x68)] as [Byte])
             }
         }
 
